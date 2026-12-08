@@ -1,0 +1,11 @@
+{
+	"mcpServers": {
+		"lightbox": {
+			"type": "http",
+			"url": "https://mcp.lightbox.co/mcp",
+			"headers": {
+				"Authorization": "Bearer ${user_config.api_token}"
+			}
+		}
+	}
+}

@@ -1,0 +1,241 @@
+<!doctype html>
+<!-- A Lightbox gallery in one file: an album index with covers, folders that
+     open, and a photo grid for each album. Set APP_KEY and GALLERY below and
+     serve the file over http (a file:// page cannot load modules). -->
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Gallery</title>
+	<style>
+		body { font-family: system-ui, sans-serif; margin: 2rem; color: #222; }
+		header { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.5rem; }
+		h1 { font-size: 1.5rem; margin: 0; }
+		a { color: inherit; }
+		#message { color: #666; }
+		.grid { display: grid; grid-template-columns: repeat( auto-fill, minmax( 220px, 1fr ) ); gap: 12px; }
+		.album { text-decoration: none; }
+		.album span { display: block; padding: 6px 2px; }
+		.cover, .photo { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; background: #eee; border: 0; padding: 0; }
+		.photo { cursor: zoom-in; }
+		dialog { border: 0; padding: 0; background: none; max-width: 96vw; max-height: 96vh; }
+		dialog::backdrop { background: rgb( 0 0 0 / 85% ); }
+		dialog img, dialog video { display: block; max-width: 96vw; max-height: 96vh; }
+	</style>
+</head>
+<body>
+
+<header>
+	<a id="back" href="#" hidden>&larr; Back</a>
+	<h1 id="title"></h1>
+</header>
+
+<p id="message" role="status">Loading…</p>
+<main id="view" class="grid"></main>
+<dialog id="viewer"></dialog>
+
+<script type="module">
+
+	import Lightbox, { getSrc, getVideoSrc, getBestSize } from 'https://esm.sh/@lightboxco/sdk'
+
+	const APP_KEY = 'YOUR_APP_KEY'
+	const GALLERY = 'sample.lightbox.co'    // the gallery's hostname, or its custom domain
+	const GALLERY_PASSWORD = undefined      // only when the whole gallery is protected
+
+	const title = document.getElementById( 'title' )
+	const back = document.getElementById( 'back' )
+	const message = document.getElementById( 'message' )
+	const view = document.getElementById( 'view' )
+	const viewer = document.getElementById( 'viewer' )
+
+	// The passwords a visitor has entered for protected albums, by album
+	const passwords = {}
+
+	// Keep the token for the visit, so a reload does not ask for another
+	const client = new Lightbox( {
+		app_key: APP_KEY,
+		app_name: 'GalleryPage',
+		onToken: token => token
+			? sessionStorage.setItem( 'lightbox_token', token )
+			: sessionStorage.removeItem( 'lightbox_token' )
+	} )
+
+
+	// Sign in to the gallery as a visitor, reusing this visit's token when it still works
+	async function signIn(){
+
+		const stored = sessionStorage.getItem( 'lightbox_token' )
+
+		if( stored && !client.auth_token ) await client.setToken( stored ).catch( () => {} )
+		if( !client.auth_token ) await client.auth( { auth_type: 'read', auth_domain: GALLERY, auth_password: GALLERY_PASSWORD } )
+
+	}
+
+
+	// Make a request, signing in again once if the token has expired
+	async function request( make ){
+
+		await signIn()
+
+		try{
+
+			return await make()
+
+		} catch( e ){
+
+			if( e.code !== 'invalid_token' ) throw e
+
+			await signIn()
+
+			return make()
+
+		}
+
+	}
+
+
+	// Show what the address names: the top level, a folder, or an album
+	async function show(){
+
+		const album_id = location.hash.slice( 1 )
+
+		view.replaceChildren()
+		message.textContent = 'Loading…'
+		back.hidden = !album_id
+
+		try{
+
+			if( !album_id ){
+
+				title.textContent = document.title
+				showAlbums( await request( () => client.albums.list() ) )
+
+			} else{
+
+				const album = await request( () => client.albums.get( album_id, { album_password: passwords[ album_id ] } ) )
+
+				title.textContent = album.album_title
+				back.href = '#' + ( album.album_parent || '' )
+
+				if( album.album_folder ) showAlbums( await request( () => client.albums.list( { album_parent: album_id } ) ) )
+				else await showFiles( album_id )
+
+			}
+
+			message.textContent = view.children.length ? '' : 'Nothing here yet.'
+
+		} catch( e ){
+
+			// A protected album asks for its password, then is tried again
+			const password = e.code === 'password_required' && prompt( 'This album needs a password' )
+
+			if( password ){
+
+				passwords[ album_id ] = password
+
+				return show()
+
+			}
+
+			message.textContent = e.code === 'password_required' ? 'This album needs a password.' : 'The gallery could not be loaded.'
+
+		}
+
+	}
+
+
+	// Albums and folders, each with its cover
+	function showAlbums( albums ){
+
+		const size = getBestSize( 260, 260 )
+
+		for( const album of albums ){
+
+			const link = document.createElement( 'a' )
+			const cover = document.createElement( 'img' )
+			const name = document.createElement( 'span' )
+
+			link.className = 'album'
+			link.href = '#' + album.album_id
+
+			// An album without a cover keeps the grey box
+			cover.className = 'cover'
+			cover.alt = ''
+			cover.loading = 'lazy'
+			if( getSrc( album.cover, size ) ) cover.src = getSrc( album.cover, size )
+
+			name.textContent = album.album_title
+
+			link.append( cover, name )
+			view.append( link )
+
+		}
+
+	}
+
+
+	// An album's photos and videos, a page at a time
+	async function showFiles( album_id ){
+
+		const size = getBestSize( 260, 260 )
+		const params = { album_id, album_password: passwords[ album_id ], limit: 100 }
+
+		for await( const file of client.files.iterate( params ) ){
+
+			// The visitor has moved on while this album was still arriving
+			if( location.hash.slice( 1 ) !== album_id ) return
+
+			const button = document.createElement( 'button' )
+			const img = document.createElement( 'img' )
+
+			// A video's file_url is its poster, so one grid shows both
+			img.className = 'photo'
+			img.src = getSrc( file, size ) || ''
+			img.alt = file.file_title || file.file_filename || ''
+			img.loading = 'lazy'
+
+			button.className = 'photo'
+			button.append( img )
+			button.addEventListener( 'click', () => open( file ) )
+
+			view.append( button )
+
+		}
+
+	}
+
+
+	// One photo or video, as large as the window allows
+	function open( file ){
+
+		// 1920 is plenty for a window, and the size above it is far heavier
+		const size = Math.min( getBestSize( innerWidth, innerHeight ), 1920 )
+		const video = getVideoSrc( file )
+		const media = document.createElement( video ? 'video' : 'img' )
+
+		// A stream (.m3u8) plays as it is in Safari; other browsers need a player such as hls.js
+		if( video ) Object.assign( media, { src: video, poster: getSrc( file, size ), controls: true, autoplay: true } )
+		else Object.assign( media, { src: getSrc( file, size ), alt: file.file_title || file.file_filename || '' } )
+
+		viewer.replaceChildren( media )
+		viewer.showModal()
+
+	}
+
+	// A click on the photo or the backdrop closes it
+	viewer.addEventListener( 'click', event => {
+
+		if( event.target.tagName !== 'VIDEO' ) viewer.close()
+
+	} )
+
+	viewer.addEventListener( 'close', () => viewer.replaceChildren() )
+
+	addEventListener( 'hashchange', show )
+
+	show()
+
+</script>
+
+</body>
+</html>

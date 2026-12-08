@@ -1,0 +1,27 @@
+{
+	"name": "lightbox",
+	"displayName": "Lightbox",
+	"description": "Look through a Lightbox account from Claude, and build things with the Lightbox API: gallery pages, uploads and scripts.",
+	"author": {
+		"name": "Lightbox",
+		"url": "https://lightbox.co"
+	},
+	"homepage": "https://lightbox.co",
+	"repository": "https://github.com/dphoto/claude-plugin",
+	"icon": "./icon.png",
+	"documentationUrl": "https://developers.lightbox.co",
+	"supportUrl": "https://lightbox.co/support",
+	"privacyPolicyUrl": "https://lightbox.co/privacy",
+	"termsOfServiceUrl": "https://lightbox.co/terms",
+	"license": "MIT",
+	"keywords": [ "lightbox", "photos", "photography", "gallery", "api" ],
+	"userConfig": {
+		"api_token": {
+			"type": "string",
+			"title": "Lightbox personal access token",
+			"description": "A personal access token for your Lightbox account (it starts with pat_). Read access is enough: Claude uses it to look through your albums and photos, and cannot change anything with it.",
+			"sensitive": true,
+			"required": true
+		}
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"name": "lightbox",
+	"description": "The official Lightbox plugin for Claude: your photo account in Claude, and skills for building with the Lightbox API.",
+	"owner": {
+		"name": "Lightbox",
+		"url": "https://lightbox.co"
+	},
+	"plugins": [
+		{
+			"name": "lightbox",
+			"source": "./plugins/lightbox",
+			"category": "photography",
+			"tags": [ "photos", "galleries", "api" ],
+			"description": "Look through a Lightbox account from Claude, and build things with the Lightbox API: gallery pages, uploads and scripts."
+		}
+	]
+}
