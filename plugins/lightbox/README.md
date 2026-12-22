@@ -21,15 +21,16 @@ In Claude Code:
 /plugin install lightbox@lightbox
 ```
 
-Claude asks for a Lightbox personal access token when the plugin is enabled. A token with read access is all the connector needs. It is kept in your system's credential store.
+The first time Claude uses the connector it sends you to Lightbox to sign in and allow it. There is no token to copy.
 
 To get updates as they are published, turn on auto-update for the `lightbox` marketplace in `/plugin`.
 
 ## Tokens
 
-- The token you give the plugin is used only by the read-only connector.
-- Scripts that change your account, such as the upload script, read a token with write access from the `LIGHTBOX_TOKEN` environment variable. Set it in your own shell; do not paste it into a conversation.
-- You can revoke a token at any time in your Lightbox account.
+- The connector needs no token: you sign in to Lightbox and allow it, and you can disconnect it at any time in your Lightbox account.
+- A script works through an app of its own. In Lightbox, under Settings → Apps, make an app for it: the app comes with a token, and everything the script does is recorded under the app's name.
+- Scripts that change your account, such as the upload script, need an app with edit access, and read its token from the `LIGHTBOX_TOKEN` environment variable. Set it in your own shell; do not paste it into a conversation.
+- An app with edit access can create and change things but cannot delete. You can give an app a new token, or delete the app, at any time.
 
 ## License
 

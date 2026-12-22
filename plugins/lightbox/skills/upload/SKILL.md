@@ -5,11 +5,11 @@ description: Upload photos and videos from a folder on disk into a Lightbox albu
 
 # Uploading to Lightbox
 
-Uploading changes the account, so it needs a personal access token with **write** access. The read token this plugin's connector uses cannot upload. Read the `api` skill in this plugin first for the API's conventions.
+Uploading changes the account, so it needs the token of an app with **edit** access, which the owner makes in Lightbox under Settings → Apps. This plugin's connector cannot upload. Read the `api` skill in this plugin first for the API's conventions.
 
 ## Before running anything
 
-1. Ask the user to put a write token in the `LIGHTBOX_TOKEN` environment variable, in their own shell or an ignored `.env` file. Do not ask them to paste it into the conversation, and never write it into a file that is committed.
+1. Ask the user to put the app's token in the `LIGHTBOX_TOKEN` environment variable, in their own shell or an ignored `.env` file. Do not ask them to paste it into the conversation, and never write it into a file that is committed.
 2. Find out where the files should go: an existing album (get its `album_id` with the `albums` tool) or a new one (a title).
 3. Do a dry run and show the user the list before the real upload.
 

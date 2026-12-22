@@ -46,7 +46,7 @@ if( !folder || ( !values.album && !values.title ) ){
 
 if( !token ){
 
-	console.error( 'Set LIGHTBOX_TOKEN to a personal access token with write access.' )
+	console.error( 'Set LIGHTBOX_TOKEN to the token of an app with edit access (Lightbox, Settings → Apps).' )
 	process.exit( 1 )
 
 }

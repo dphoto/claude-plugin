@@ -21,15 +21,18 @@ In JavaScript or TypeScript, use the SDK (`npm install @lightboxco/sdk`) and not
 | The code will | Use | How to get it |
 |---|---|---|
 | Show a gallery's photos to visitors (a web page) | An `app_key` plus a read token for that gallery | `POST /apps` once for the key, then `POST /auths` with `auth_type: "read"` and the gallery hostname as `auth_domain` |
-| Read the owner's whole account (a script, a build step) | A personal access token with read access | The owner creates it in their Lightbox account |
-| Change the account (create albums, upload, edit, delete) | A personal access token with write access | The same, with write access |
+| Read the owner's whole account (a script, a build step) | The token of an app with read access | The owner makes an app for the script in Lightbox, under Settings → Apps. It comes with its token |
+| Change the account (create albums, upload, edit) | The token of an app with edit access | The same, choosing "View and edit" |
+| Delete from the account | The token of an app with write access | Lightbox gives an app write access on request. The owner cannot choose it |
 
 Rules that keep accounts safe:
 
-- A personal access token (`pat_…`) is the owner's access to the account. It belongs in an environment variable (`LIGHTBOX_TOKEN`) or a secrets store. Never write it into source, commit it, log it, or put it in code that runs in a browser.
+- An app's token (`pat_…`) is the owner's access to the account. Make one app for each script or tool: every request is recorded under its app, so the owner can see what each one did. It belongs in an environment variable (`LIGHTBOX_TOKEN`) or a secrets store. Never write it into source, commit it, log it, or put it in code that runs in a browser.
 - Do not ask the user to paste a token into the conversation. Ask them to set `LIGHTBOX_TOKEN` in their shell or in an ignored `.env` file, and read it from there.
 - An `app_key` is not a secret and may ship in a web page. A gallery read token sees only what a visitor to that gallery can see, so it is the right choice for anything public.
-- With a write token, deletes and bulk edits are real. Say what a script will change and get a yes before running it against the account. Offer a dry run for anything that touches many records.
+- Bulk edits are real. Say what a script will change and get a yes before running it against the account. Offer a dry run for anything that touches many records.
+- A token with edit access gets `403 token_scope` on any delete, and on more than 120 changes a minute a `429`. Do not work around either: plan the script to stay inside them.
+- Do not use the `app_key` of a Lightbox app (the Lightroom plugin's, Director's) or ask for the owner's password. Password sign-in is for Lightbox's own apps.
 
 ## Requests
 
@@ -72,9 +75,9 @@ Every response is an envelope: `{ "version": 3, "method": "albums.list", "status
 
 ## Rate limits
 
-- 600 requests a minute per IP address. On a `429`, wait and retry with jitter; `retry-after` says how long when it is present.
+- 600 requests a minute per IP address, and 120 changes a minute for one app's token. On a `429`, wait and retry with jitter; `retry-after` says how long when it is present.
 - `POST /auths` is much stricter: about ten a minute per IP address and five a minute for one gallery. Keep a gallery token for the visit (it lasts a day) and ask for a new one only after a `401 invalid_token`.
 
 ## Looking at the account while you build
 
-This plugin also connects Claude to the user's account with six read-only tools: `albums`, `files`, `suggestions`, `favourites`, `stats` and `account`. Use them to find a real `album_id`, check what an album holds, see what visitors favourited and how often they visited, or see the account's plan and storage, so the code you write is tested against real ids. They cannot change anything. Writing to the account always goes through the API with a write token the user supplies.
+This plugin also connects Claude to the user's account with six read-only tools: `albums`, `files`, `suggestions`, `favourites`, `stats` and `account`. Use them to find a real `album_id`, check what an album holds, see what visitors favourited and how often they visited, or see the account's plan and storage, so the code you write is tested against real ids. They cannot change anything. Writing to the account always goes through the API with the token of an app the user made.
