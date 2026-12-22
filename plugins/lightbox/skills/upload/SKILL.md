@@ -31,6 +31,7 @@ What it does, and what to keep if you adapt it:
 - **Leaves out hidden files**, including the `._` files macOS writes beside photos on some drives. Those are not images and should never be uploaded.
 - **Uploads one file at a time.** The SDK already sends a large file in parallel parts and retries a failed request.
 - **Stops early** on an error every other file would hit too: `account_full`, `account_expired`, `invalid_token` or `token_scope`. Any other failure is reported and the run carries on.
+- **Waits when it is told to slow down.** An app's token can make 120 changes a minute. On a `429` the script waits a minute and tries that file once more.
 - It does not go into sub-folders. For a folder tree, create a Lightbox folder (`album_folder: true`), then an album inside it for each sub-folder with `album_parent` set to the folder's `album_id`, and run the same upload for each.
 
 ## Uploading from an app
@@ -49,4 +50,4 @@ const file = await client.files.upload( blob, { album_id }, {
 - Without `wait`, the result has a `file_id` but no `file_url` until processing finishes. With `wait`, it resolves to the processed file.
 - If an error arrives after the file was registered, it carries the file as `e.file`. Check that before uploading the same file again, or the account gets a duplicate.
 - Plan limits arrive as error codes: `account_full`, `account_expired`, `file_type` (the plan does not take that kind of file) and `file_size`.
-- Never put a personal access token in code that runs in a browser. A web app that uploads to the owner's account needs a server of its own to hold the token.
+- Never put an app's token in code that runs in a browser. A web app that uploads to the owner's account needs a server of its own to hold the token.

@@ -4,7 +4,7 @@ Connects Claude to your [Lightbox](https://lightbox.co) account and teaches it t
 
 ## What you get
 
-- **Your account in Claude.** Six read-only tools (`albums`, `files`, `suggestions`, `favourites`, `stats`, `account`) so Claude can find albums and photos, count what the account holds, see what visitors favourited and how often the gallery was visited, and report its plan and storage. Nothing in the account can be changed through them.
+- **Your account in Claude.** Tools that read your account (`albums`, `all_albums`, `files`, `images`, `suggestions`, `favourites`, `stats`, `account`), so Claude can find albums and photos, count what the account holds, see what visitors favourited and how often the gallery was visited, and report its plan and storage. When you sign in you choose whether Claude may also make changes: create albums and folders, move and edit albums, and edit photos' details. Nothing here deletes or uploads.
 - **Skills for building with the API:**
   - `/lightbox:api`: how the API works, which token to use, image URLs, paging, errors and rate limits.
   - `/lightbox:gallery-page`: put a gallery on your own website, starting from a one-file template with an album index and photo grids.
@@ -21,16 +21,18 @@ In Claude Code:
 /plugin install lightbox@lightbox
 ```
 
-The first time Claude uses the connector it sends you to Lightbox to sign in and allow it. There is no token to copy.
+Then run `/mcp`, choose `lightbox` and sign in to Lightbox. There is no token to copy.
+
+If you installed the plugin before and gave it a token: it no longer uses that token, so sign in as above. The token still works until you delete its app in Lightbox, under Settings → Apps.
 
 To get updates as they are published, turn on auto-update for the `lightbox` marketplace in `/plugin`.
 
 ## Tokens
 
-- The connector needs no token: you sign in to Lightbox and allow it, and you can disconnect it at any time in your Lightbox account.
+- The connector needs no token: you sign in to Lightbox and choose what to allow.
 - A script works through an app of its own. In Lightbox, under Settings → Apps, make an app for it: the app comes with a token, and everything the script does is recorded under the app's name.
-- Scripts that change your account, such as the upload script, need an app with edit access, and read its token from the `LIGHTBOX_TOKEN` environment variable. Set it in your own shell; do not paste it into a conversation.
-- An app with edit access can create and change things but cannot delete. You can give an app a new token, or delete the app, at any time.
+- Scripts that change your account, such as the upload script, need an app with View and edit access, and read its token from the `LIGHTBOX_TOKEN` environment variable. Set it in your own shell; do not paste it into a conversation.
+- An app with View and edit access can create and change things but cannot delete. You can give an app a new token, or delete the app, at any time.
 
 ## License
 

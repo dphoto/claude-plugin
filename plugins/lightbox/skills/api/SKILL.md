@@ -56,7 +56,7 @@ Every response is an envelope: `{ "version": 3, "method": "albums.list", "status
 - An album (`album_folder: false`) holds files. A folder (`album_folder: true`) holds albums and other folders, and no files of its own.
 - `album_id` is a short string key such as `4b8abj`. `file_id` is a number.
 - A file belongs to the account and can be in several albums.
-- `GET /albums` lists the top level. `GET /albums?album_parent=<key>` lists what a folder holds. With a write token, `GET /albums?flat=true` returns every album in the account at once.
+- `GET /albums` lists the top level. `GET /albums?album_parent=<key>` lists what a folder holds. With an app's token, `GET /albums?flat=true` returns every album in the account at once.
 - `GET /files?album_id=<key>` lists an album in its own order. Without `album_id` it lists everything the token can see, newest first.
 
 ## Image and video URLs
@@ -80,4 +80,4 @@ Every response is an envelope: `{ "version": 3, "method": "albums.list", "status
 
 ## Looking at the account while you build
 
-This plugin also connects Claude to the user's account with six read-only tools: `albums`, `files`, `suggestions`, `favourites`, `stats` and `account`. Use them to find a real `album_id`, check what an album holds, see what visitors favourited and how often they visited, or see the account's plan and storage, so the code you write is tested against real ids. They cannot change anything. Writing to the account always goes through the API with the token of an app the user made.
+This plugin also connects Claude to the user's account, with tools that read it: `albums`, `all_albums`, `files`, `images`, `suggestions`, `favourites`, `stats` and `account`. Use them to find a real `album_id`, check what an album holds, see what visitors favourited and how often they visited, or see the account's plan and storage, so the code you write is tested against real ids. If the user allowed changes when they signed in, there are also tools that create and edit albums and photos' details. Code you write for the user changes the account through the API, with the token of an app the user made.
