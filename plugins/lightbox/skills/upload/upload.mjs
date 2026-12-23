@@ -46,7 +46,7 @@ if( !folder || ( !values.album && !values.title ) ){
 
 if( !token ){
 
-	console.error( 'Set LIGHTBOX_TOKEN to a personal access token with write access.' )
+	console.error( 'Set LIGHTBOX_TOKEN to the token of an app with edit access (Lightbox, Settings → Apps).' )
 	process.exit( 1 )
 
 }
@@ -100,10 +100,17 @@ for( const [ index, name ] of pending.entries() ){
 
 	try{
 
-		// A blob over the file on disk, so a large video is never read into memory whole
-		const blob = await openAsBlob( join( folder, name ) )
+		await send( name ).catch( async( e ) => {
 
-		await client.files.upload( blob, { album_id: album.album_id, file_filename: name } )
+			// An app's token can make 120 changes a minute: wait out the minute, then once more
+			if( e.status !== 429 ) throw e
+
+			console.log( 'Slowing down for a minute...' )
+			await new Promise( resolve => setTimeout( resolve, 60000 ) )
+
+			return send( name )
+
+		} )
 
 		console.log( `${ index + 1 }/${ pending.length }  ${ name }` )
 
@@ -128,3 +135,14 @@ for( const [ index, name ] of pending.entries() ){
 console.log( `Uploaded ${ pending.length - failed.length }, failed ${ failed.length }. Album id: ${ album.album_id }` )
 
 process.exit( failed.length ? 1 : 0 )
+
+
+// Send one file to the album
+async function send( name ){
+
+	// A blob over the file on disk, so a large video is never read into memory whole
+	const blob = await openAsBlob( join( folder, name ) )
+
+	return client.files.upload( blob, { album_id: album.album_id, file_filename: name } )
+
+}

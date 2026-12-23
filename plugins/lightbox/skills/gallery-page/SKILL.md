@@ -20,7 +20,7 @@ The page signs in to one gallery as a visitor, lists its albums, and shows their
    ```bash
    curl -X POST "https://api.lightbox.co/v3/apps" \
      -H "Content-Type: application/json" \
-     -d '{"app_name": "My Portfolio", "developer_email": "you@example.com", "app_type": "web"}'
+     -d '{"app_name": "My Portfolio", "developer_email": "you@example.com"}'
    ```
 
    The `result` holds `app_key`. Keep it in the site's config and reuse it. Ask before sending the request: it records the email with Lightbox.
@@ -33,7 +33,7 @@ The page signs in to one gallery as a visitor, lists its albums, and shows their
 
 ## Rules the page must follow
 
-- **Use a gallery read token, never a personal access token.** A personal access token is the owner's access to the whole account, hidden albums included. Anything in a web page is public.
+- **Use a gallery read token, never an app's token from the owner's account.** That token (`pat_…`) is the owner's access to the whole account, hidden albums included. Anything in a web page is public.
 - **Keep the token for the visit.** Store it in `sessionStorage` and reuse it. Ask for a new one only when a request fails with `invalid_token`. `POST /auths` allows about ten requests a minute per IP address and five a minute per gallery, so a page that signs in on every load will lock visitors out.
 - **Size images for their box.** `getSrc( file, getBestSize( width, height ) )` picks the right rendition for the screen. Do not load full-size images into a grid.
 - **Reserve space.** Set `width` and `height` from `getDimensions( file, size )`, or use a fixed aspect ratio with `object-fit: cover`, so the page does not jump as images load. Add `loading="lazy"`.
